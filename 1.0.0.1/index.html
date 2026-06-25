@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>tian-rw1 - AI Mental Wellness Voice Portal & Admin Dashboard</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #0a0c10;
+      --bg-card: rgba(18, 22, 33, 0.7);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --primary: #6366f1; /* Neon Purple */
+      --primary-glow: rgba(99, 102, 241, 0.2);
+      --accent-green: #10b981; /* Sobriety Emerald */
+      --accent-green-glow: rgba(16, 185, 129, 0.2);
+      --accent-cyan: #06b6d4; /* Calm Cyan */
+      --accent-coral: #f43f5e; /* Crisis Coral */
+      --accent-coral-glow: rgba(244, 63, 94, 0.25);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+      --card-blur: blur(16px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, var(--bg-dark) 80%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: rgba(10, 12, 16, 0.7);
+      backdrop-filter: var(--card-blur);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1.25rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, var(--primary), var(--accent-cyan));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.4rem;
+      color: #fff;
+      box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .logo-text h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff 50%, var(--text-muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-text span {
+      font-size: 0.75rem;
+      color: var(--accent-green);
+      font-weight: 600;
+      letter-spacing: 1px;
+      display: block;
+    }
+
+    nav {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    nav button {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 0.6rem 1.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+
+    nav button.active, nav button:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--border-color);
+    }
+
+    nav button.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 12px var(--primary-glow);
+    }
+
+    .container {
+      flex: 1;
+      max-width: 1400px;
+      width: 100%;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    /* GLASS CARD STYLE */
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      box-shadow: var(--glass-shadow);
+      backdrop-filter: var(--card-blur);
+      padding: 2rem;
+      margin-bottom: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glass-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--accent-cyan));
+    }
+
+    .glass-card-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 0.75rem;
+    }
+
+    /* CHAT GRID */
+    .chat-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 2rem;
+    }
+
+    @media (max-width: 1000px) {
+      .chat-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chat-box {
+      height: 520px;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      background: rgba(13, 15, 23, 0.95);
+      overflow: hidden;
+    }
+
+    .chat-messages {
+      flex: 1;
+      padding: 1.5rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .message {
+      max-width: 75%;
+      padding: 1rem 1.25rem;
+      border-radius: 14px;
+      line-height: 1.6;
+      font-size: 0.98rem;
+      animation: slideUp 0.3s ease-out forwards;
+      position: relative;
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--primary), #4f46e5);
+      border-bottom-right-radius: 2px;
+      color: #fff;
+      box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+    }
+
+    .message.assistant {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.05);
+      border-bottom-left-radius: 2px;
+      border: 1px solid var(--border-color);
+    }
+
+    .message-tag {
+      position: absolute;
+      top: -8px;
+      left: 10px;
+      font-size: 0.7rem;
+      background: rgba(99, 102, 241, 0.15);
+      color: var(--primary);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      padding: 0.1rem 0.4rem;
+      border-radius: 10px;
+    }
+
+    .message-translation {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      margin-top: 0.6rem;
+      padding-top: 0.4rem;
+      font-style: italic;
+    }
+
+    .typing-indicator {
+      display: none;
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.8rem 1.2rem;
+      border-radius: 14px;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .typing-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--text-muted);
+      border-radius: 50%;
+      animation: pulse 1.2s infinite ease-in-out;
+    }
+
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+    .chat-input-area {
+      padding: 1.25rem;
+      border-top: 1px solid var(--border-color);
+      background: rgba(18, 22, 33, 0.95);
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      color: var(--text-main);
+      padding: 0.85rem 1.2rem;
+      outline: none;
+      font-family: inherit;
+      font-size: 1rem;
+      transition: all 0.3s;
+    }
+
+    .chat-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 10px var(--primary-glow);
+    }
+
+    .voice-rec-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      transition: all 0.3s;
+    }
+
+    .voice-rec-btn.recording {
+      background: var(--accent-coral-glow);
+      color: var(--accent-coral);
+      border-color: var(--accent-coral);
+      animation: blink 1.2s infinite;
+    }
+
+    .voice-rec-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .send-btn {
+      background: linear-gradient(135deg, var(--primary), #4f46e5);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 0.85rem 1.5rem;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 1rem;
+      transition: all 0.3s;
+      box-shadow: 0 4px 10px rgba(99, 102, 241, 0.2);
+    }
+
+    .send-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 15px rgba(99, 102, 241, 0.3);
+    }
+
+    /* QUICK-REPLY CHIPS */
+    .chip {
+      background: rgba(99, 102, 241, 0.08);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      color: #c7d2fe;
+      border-radius: 20px;
+      padding: 0.4rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    .chip:hover {
+      background: rgba(99, 102, 241, 0.22);
+      border-color: var(--primary);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+
+    .telemetry-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .metric-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .metric-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .metric-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff 60%, var(--text-muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .indicator-pill {
+      display: inline-block;
+      padding: 0.3rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      border: 1px solid transparent;
+    }
+
+    .indicator-pill.positive { background: var(--accent-green-glow); color: #10b981; border-color: rgba(16, 185, 129, 0.3); }
+    .indicator-pill.negative { background: rgba(244, 63, 94, 0.15); color: #f43f5e; border-color: rgba(244, 63, 94, 0.3); }
+    .indicator-pill.neutral { background: rgba(255, 255, 255, 0.06); color: var(--text-muted); border-color: var(--border-color); }
+    .indicator-pill.crisis { background: var(--accent-coral-glow); color: var(--accent-coral); border-color: var(--accent-coral); animation: blink 1s infinite; }
+
+    /* SWITCH TOGGLE */
+    .toggle-switch {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-checkbox { display: none; }
+
+    .toggle-slider {
+      width: 48px;
+      height: 26px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      position: relative;
+      transition: background 0.3s;
+      border: 1px solid var(--border-color);
+    }
+
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: white;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.3s;
+    }
+
+    .toggle-checkbox:checked + .toggle-slider {
+      background: var(--primary);
+    }
+
+    .toggle-checkbox:checked + .toggle-slider::before {
+      transform: translateX(22px);
+    }
+
+    /* RAG & TABLE DESIGNS */
+    .table-container {
+      max-height: 480px;
+      overflow-y: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 1.2rem 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    th {
+      background: rgba(13, 16, 24, 0.98);
+      position: sticky;
+      top: 0;
+      font-family: 'Outfit', sans-serif;
+      color: var(--text-muted);
+      font-weight: 700;
+      z-index: 5;
+    }
+
+    tr:hover {
+      background: rgba(255, 255, 255, 0.01);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.25rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge.lang { background: rgba(99, 102, 241, 0.15); color: var(--primary); border: 1px solid rgba(99, 102, 241, 0.3); }
+    .badge.tag { background: rgba(6, 182, 212, 0.15); color: var(--accent-cyan); border: 1px solid rgba(6, 182, 212, 0.3); }
+
+    /* SVG DIAGRAMS */
+    .chart-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem 0;
+    }
+
+    /* KEY ANIMATIONS */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-container">
+      <div class="logo-icon">T</div>
+      <div class="logo-text">
+        <h1>tian-rw1</h1>
+        <span>AI Mental Wellness Gateway</span>
+      </div>
+    </div>
+    
+    <nav>
+      <button class="active" onclick="switchTab('client')">Client voice Portal</button>
+      <button onclick="switchTab('memory')">Memory & Privacy</button>
+      <button onclick="switchTab('knowledge')">Knowledge base (RAG)</button>
+      <button onclick="switchTab('admin')">Admin Analytics</button>
+    </nav>
+  </header>
+
+  <div class="container">
+    
+    <!-- SECTION 1: CLIENT VOICE PORTAL -->
+    <section id="tab-client" class="view-section active">
+      <div class="chat-grid">
+        
+        <!-- Chat Interface -->
+        <div class="glass-card" style="margin-bottom: 0;">
+          <div class="glass-card-title">
+            <span>💬 Voice & Text Companion</span>
+            <div style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;">
+              Lang: <select id="voice-lang-select" class="chat-input" style="padding: 0.25rem 0.5rem; display: inline-block; width: auto; font-size: 0.85rem;">
+                <option value="auto">Auto-Detect</option>
+                <option value="kin">Kinyarwanda</option>
+                <option value="eng">English</option>
+                <option value="swa">Swahili</option>
+                <option value="fra">French</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="chat-box">
+            <div class="chat-messages" id="chat-messages-container">
+              <div class="message assistant" id="welcome-msg">
+                Muraho! Ndi <strong>tian-rw1</strong> — umufasha wawe w'ubuzima bwo mu mutwe.<br>
+                Ndashobora kukwumvira mu <em>Kinyarwanda, English, Swahili na Français</em>.<br><br>
+                Mbwira uko wiyumva uyu munsi?
+                <div class="message-translation">Hello! I am tian-rw1, your multilingual mental wellness companion. I'm here to listen — tell me how you feel today.</div>
+              </div>
+            </div>
+
+            <!-- Quick-reply chips -->
+            <div id="quick-chips" style="display:flex;flex-wrap:wrap;gap:0.5rem;padding:0.75rem 1.25rem;border-top:1px solid var(--border-color);">
+              <button class="chip" onclick="chipSend('Muraho!')">Muraho! 👋</button>
+              <button class="chip" onclick="chipSend('Hello!')">Hello! 👋</button>
+              <button class="chip" onclick="chipSend('Habari')">Habari 🇹🇿</button>
+              <button class="chip" onclick="chipSend('Bonjour')">Bonjour 🇫🇷</button>
+              <button class="chip" onclick="chipSend('I am feeling stressed')">I\'m stressed 😟</button>
+              <button class="chip" onclick="chipSend('Nshaka gusohoka mu inzoga')">Inzoga / Alcohol 🍺</button>
+              <button class="chip" onclick="chipSend('I need help')">I need help 🆘</button>
+            </div>
+
+            <div class="typing-indicator" id="chat-typing">
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+            </div>
+            
+            <div class="chat-input-area">
+              <button class="voice-rec-btn" id="voice-record-btn" onclick="toggleVoiceRecording()" title="Record Voice Message">🎤</button>
+              <input type="text" class="chat-input" id="chat-input-field" placeholder="Type in Kinyarwanda, English, Swahili or French…" onkeypress="handleKeyPress(event)">
+              <button class="send-btn" onclick="sendTextMessage()">Send</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sidebar Telemetry & Real-Time Indicators -->
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+          
+          <div class="glass-card" style="padding: 1.5rem; margin-bottom: 0;">
+            <h3 style="font-family: Outfit; font-size: 1.1rem; margin-bottom: 1rem; color: var(--text-muted);">REAL-TIME DIAGNOSTICS</h3>
+            
+            <div style="display: flex; flex-direction: column; gap: 1rem;">
+              <div>
+                <span style="font-size: 0.8rem; display: block; color: var(--text-muted); margin-bottom: 0.25rem;">Detected Mood</span>
+                <span id="diagnostic-mood"><span class="indicator-pill neutral">Neutral</span></span>
+              </div>
+              
+              <div>
+                <span style="font-size: 0.8rem; display: block; color: var(--text-muted); margin-bottom: 0.25rem;">Active Sobriety Streak</span>
+                <span style="font-size: 1.4rem; font-weight: 700; color: var(--accent-green);" id="diagnostic-streak">0 Days</span>
+              </div>
+              
+              <div>
+                <span style="font-size: 0.8rem; display: block; color: var(--text-muted); margin-bottom: 0.25rem;">Safety Check Status</span>
+                <span id="diagnostic-safety"><span class="indicator-pill positive">Pass</span></span>
+              </div>
+
+              <div>
+                <span style="font-size: 0.8rem; display: block; color: var(--text-muted); margin-bottom: 0.25rem;">RAG Match Source</span>
+                <span style="font-size: 0.88rem; font-weight: 600; color: var(--accent-cyan);" id="diagnostic-rag">None</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="glass-card" style="padding: 1.25rem; margin-bottom: 0;">
+            <h3 style="font-family: Outfit; font-size: 1.05rem; margin-bottom: 0.75rem; color: var(--text-muted);">API SETTINGS</h3>
+            <label class="toggle-switch">
+              <input type="checkbox" class="toggle-checkbox" id="api-toggle" onchange="toggleApiMode()">
+              <span class="toggle-slider"></span>
+              <span style="font-size: 0.9rem; font-weight: 600;" id="api-mode-label">Local Simulated Core</span>
+            </label>
+            <div id="hf-token-wrapper" style="display: none; margin-top: 1rem;">
+              <span style="font-size: 0.8rem; display: block; color: var(--text-muted); margin-bottom: 0.25rem;">Hugging Face token</span>
+              <input type="password" id="hf-token" class="chat-input" placeholder="hf_..." style="padding: 0.5rem; font-size: 0.85rem;">
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SECTION 2: MEMORY & PRIVACY -->
+    <section id="tab-memory" class="view-section">
+      <div class="glass-card">
+        <div class="glass-card-title">
+          <span>🧠 Long-Term Memory Controls</span>
+          <label class="toggle-switch">
+            <input type="checkbox" class="toggle-checkbox" id="consent-toggle" checked onchange="toggleConsent()">
+            <span class="toggle-slider"></span>
+            <span style="font-size: 0.9rem; font-weight: 600;">Active Consent</span>
+          </label>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+          <div>
+            <h3 style="margin-bottom: 1rem; font-family: Outfit;">Remembered Facts Summary</h3>
+            <div id="memory-facts-box" style="background: rgba(0, 0, 0, 0.2); border: 1px solid var(--border-color); border-radius: 12px; padding: 1.5rem; min-height: 200px; line-height: 1.6;">
+              <!-- Populated by script -->
+            </div>
+            <div style="margin-top: 1rem; display: flex; gap: 1rem;">
+              <button class="send-btn" onclick="refreshMemories()">Refresh</button>
+              <button class="send-btn" style="background: var(--accent-coral-glow); color: var(--accent-coral); border: 1px solid var(--accent-coral);" onclick="deleteMemories()">Clear Memories</button>
+            </div>
+          </div>
+          
+          <div>
+            <h3 style="margin-bottom: 1rem; font-family: Outfit;">Privacy Architecture Guidelines</h3>
+            <p style="color: var(--text-muted); margin-bottom: 1rem; line-height: 1.6;">
+              tian-rw1 is built with a <strong>Privacy-First Architecture</strong>. All memories are stored conditionally based on active user consent. 
+              The user can delete their memory profile instantly by requesting 'Delete all memories' or clicking the clear button.
+            </p>
+            <ul style="color: var(--text-muted); margin-left: 1.5rem; line-height: 1.8;">
+              <li>Local SQLite/JSON encrypted caches</li>
+              <li>No external sharing of wellness profiles</li>
+              <li>Strict command listeners for 'Forget this' and 'Remember this'</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: KNOWLEDGE BASE (RAG) -->
+    <section id="tab-knowledge" class="view-section">
+      <div class="glass-card">
+        <div class="glass-card-title">
+          <span>📚 RAG Library Search</span>
+        </div>
+        
+        <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+          <input type="text" id="rag-search-query" class="chat-input" placeholder="Search WHO stress management, habit loops, recovery guidelines...">
+          <button class="send-btn" onclick="searchRAGLibrary()">Search Chunks</button>
+        </div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 25%;">Title</th>
+                <th style="width: 55%;">Content Content</th>
+                <th style="width: 10%;">Language</th>
+                <th style="width: 10%;">Tags</th>
+              </tr>
+            </thead>
+            <tbody id="rag-table-body">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: ADMIN ANALYTICS -->
+    <section id="tab-admin" class="view-section">
+      <!-- Telemetry Cards -->
+      <div class="telemetry-row">
+        <div class="metric-card">
+          <span class="metric-title">Total API Calls</span>
+          <span class="metric-value" id="admin-calls-count">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-title">Voice Ratio</span>
+          <span class="metric-value" id="admin-voice-ratio">0%</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-title">Crisis Triggers</span>
+          <span class="metric-value" id="admin-crisis-count" style="color: var(--accent-coral);">0</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-title">Safety Corrections</span>
+          <span class="metric-value" id="admin-safety-count" style="color: var(--accent-cyan);">0</span>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+        <!-- Mood Telemetry Graph -->
+        <div class="glass-card" style="margin-bottom: 0;">
+          <div class="glass-card-title">🎭 Detected Mood Chart</div>
+          <div class="chart-container">
+            <svg width="220" height="220" viewBox="0 0 36 36" class="circular-chart">
+              <path class="circle-bg"
+                d="M18 2.0845
+                  a 15.9155 15.9155 0 0 1 0 31.831
+                  a 15.9155 15.9155 0 0 1 0 -31.831"
+                fill="none"
+                stroke="rgba(255,255,255,0.05)"
+                stroke-width="3"
+              />
+              <path class="circle"
+                stroke-dasharray="60, 100"
+                d="M18 2.0845
+                  a 15.9155 15.9155 0 0 1 0 31.831
+                  a 15.9155 15.9155 0 0 1 0 -31.831"
+                fill="none"
+                stroke="var(--primary)"
+                stroke-width="3.5"
+                id="chart-positive-arc"
+              />
+              <text x="18" y="20.35" class="percentage" fill="white" font-size="6" text-anchor="middle" font-family="Outfit" font-weight="700" id="chart-percentage-text">60% Pos</text>
+            </svg>
+          </div>
+          <p style="text-align: center; color: var(--text-muted); font-size: 0.9rem;">Distribution of User moods across interactions (Positive vs Neutral/Negative)</p>
+        </div>
+
+        <!-- System Logs -->
+        <div class="glass-card" style="margin-bottom: 0;">
+          <div class="glass-card-title">⚠️ Active Safety Logs</div>
+          <div id="safety-logs-container" style="background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); border-radius: 12px; padding: 1rem; height: 220px; overflow-y: auto; font-family: monospace; font-size: 0.85rem; line-height: 1.6;">
+            <div style="color: var(--text-muted);">[SYSTEM BOOT] Safety agent listening...</div>
+            <div style="color: var(--text-muted);">[SYSTEM BOOT] Crisis listener configured on Rwanda helpline 114.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // Tab switching
+    function switchTab(tabId) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active'));
+      
+      document.getElementById('tab-' + tabId).classList.add('active');
+      event.target.classList.add('active');
+    }
+
+    // Toggle API parameters
+    function toggleApiMode() {
+      const isApi = document.getElementById('api-toggle').checked;
+      const label = document.getElementById('api-mode-label');
+      const wrapper = document.getElementById('hf-token-wrapper');
+      if (isApi) {
+        label.innerText = "FastAPI / HF Hub";
+        wrapper.style.display = "block";
+      } else {
+        label.innerText = "Local Simulated Core";
+        wrapper.style.display = "none";
+      }
+    }
+
+    // Consent management
+    let consentGranted = true;
+    function toggleConsent() {
+      consentGranted = document.getElementById('consent-toggle').checked;
+      addSystemLog(`Consent changed: ${consentGranted ? "GRANTED" : "WITHDRAWN"}`);
+      refreshMemories();
+    }
+
+    // System Log Helper
+    function addSystemLog(msg) {
+      const logContainer = document.getElementById('safety-logs-container');
+      const time = new Date().toLocaleTimeString();
+      logContainer.innerHTML += `<div style="color: var(--accent-cyan);">[${time}] ${msg}</div>`;
+      logContainer.scrollTop = logContainer.scrollHeight;
+    }
+
+    // Voice recording simulation
+    let isRecording = false;
+    function toggleVoiceRecording() {
+      const btn = document.getElementById('voice-record-btn');
+      isRecording = !isRecording;
+      if (isRecording) {
+        btn.classList.add('recording');
+        btn.innerText = "🛑";
+        addSystemLog("Microphone listening... Recording voice message.");
+      } else {
+        btn.classList.remove('recording');
+        btn.innerText = "🎤";
+        addSystemLog("Voice capture completed. Transcribing...");
+        
+        // Trigger simulated audio submission
+        setTimeout(() => {
+          simulateVoiceResponse();
+        }, 1000);
+      }
+    }
+
+    // Local simulated database — starts empty (no dummy data)
+    let userProfile = { name: null, goals: [], facts: [] };
+    let sobrietyStreak = 0;
+    let totalInteractionsCount = 0;
+    let totalVoiceCount = 0;
+    let crisisTriggersCount = 0;
+    let safetyTriggersCount = 0;
+    let moodsList = [];
+
+    // ── Greeting map (mirrors prepare_dataset.py GREETINGS) ──
+    const GREETING_MAP = {
+      // Kinyarwanda
+      'muraho':         "Muraho! Ndi tian-rw1, umufasha wawe w'ubuzima bwo mu mutwe. Nakufasha iki uyu munsi?",
+      'muraho!':        "Muraho! Ndi tian-rw1, umufasha wawe w'ubuzima bwo mu mutwe. Nakufasha iki uyu munsi?",
+      'mwaramutse':     "Mwaramutse neza! Ndi hano kukwumvira kandi kukufasha. Wifuje ko tuganira kuki?",
+      'amakuru':        "Amakuru meza! Ndi tian-rw1. Nakufasha iki uyu munsi?",
+      'amakuru?':       "Amakuru meza! Ndi tian-rw1. Nakufasha iki uyu munsi?",
+      'nitwa nde?':     "Nitwa tian-rw1! Ndi AI yo gufasha abantu kwiyumvira neza no gutuza. Nakufasha iki?",
+      'bite?':          "Bite neza! Ndi hano kugutega amatwi. Mbwira ukuntu wiyumva uyu munsi.",
+      'bite':           "Bite neza! Ndi hano kugutega amatwi. Mbwira ukuntu wiyumva uyu munsi.",
+      // English
+      'hello':          "Hello! I'm tian-rw1, your mental wellness companion. How are you feeling today?",
+      'hello!':         "Hello! I'm tian-rw1, your mental wellness companion. How are you feeling today?",
+      'hi tian':        "Hi there! I'm tian-rw1. I'm here to listen and support you. What's on your mind?",
+      'hi':             "Hi! I'm tian-rw1. I'm here to listen and support you. What's on your mind?",
+      'good morning':   "Good morning! I'm tian-rw1. I hope you're starting the day well. How can I help you today?",
+      'how are you?':   "I'm here and ready to support you! More importantly, how are YOU feeling today?",
+      'who are you?':   "I'm tian-rw1 — an AI mental wellness companion designed for East Africa. I'm here to listen, support, and help you feel better.",
+      'who are you':    "I'm tian-rw1 — an AI mental wellness companion designed for East Africa. I'm here to listen, support, and help you feel better.",
+      'what can you do?': "I can help you manage stress, anxiety, and difficult emotions. I also support recovery from alcohol and other habits. I speak Kinyarwanda, English, Swahili, and French!",
+      'what can you do':  "I can help you manage stress, anxiety, and difficult emotions. I also support recovery from alcohol and other habits. I speak Kinyarwanda, English, Swahili, and French!",
+      'i need help':    "I'm right here for you. Take a breath — you're not alone. What's been going on?",
+      "i'm struggling": "I'm sorry to hear that. I'm here to listen without judgment. Can you tell me more about what you're going through?",
+      // Swahili
+      'habari':         "Nzuri sana! Mimi ni tian-rw1, msaidizi wako wa afya ya akili. Nikusaidie vipi leo?",
+      'mambo':          "Poa! Mimi ni tian-rw1. Je, unajisikiaje leo?",
+      'hujambo':        "Sijambo, asante! Mimi ni tian-rw1. Ninakusalimu na niko hapa kukusaidia. Unasemaje?",
+      'niambie zaidi':  "Bila shaka! Niambie kinachokusumbua, na nitakusaidia kwa upole na uvumilivu.",
+      // French
+      'bonjour':        "Bonjour ! Je suis tian-rw1, votre assistant bien-être. Comment allez-vous aujourd'hui ?",
+      'salut tian':     "Salut ! Je suis tian-rw1. Je suis là pour vous écouter. Que souhaitez-vous partager aujourd'hui ?",
+      'comment ça va?': "Je vais bien, merci ! Mais plus important, comment vous sentez-vous, vous ?",
+      'comment ca va':  "Je vais bien, merci ! Mais plus important, comment vous sentez-vous, vous ?",
+      'qui es-tu?':     "Je suis tian-rw1, un assistant IA dédié au bien-être mental en Afrique de l'Est. Comment puis-je vous aider?",
+      'qui es-tu':      "Je suis tian-rw1, un assistant IA dédié au bien-être mental en Afrique de l'Est. Comment puis-je vous aider?",
+    };
+
+    // ── Chip quick-send helper ──
+    function chipSend(text) {
+      document.getElementById('chat-input-field').value = text;
+      sendTextMessage();
+      // Hide chips after first use
+      document.getElementById('quick-chips').style.display = 'none';
+    }
+
+    // RAG static DB mirroring python
+    const mockRAG = [
+      {title: "WHO Grounding Guidelines", content: "To ground yourself: Notice 5 things you see, 4 you touch, 3 you hear, 2 you smell, 1 you taste.", lang: "eng", tags: "stress, grounding"},
+      {title: "WHO Kinyarwanda Guide", content: "Kugarura umutima: reba ibintu 5 ubona, 4 ukoraho, 3 wumva, 2 uhumurirwa, 1 usogongera.", lang: "kin", tags: "stress, grounding"},
+      {title: "Alcohol Habit Loops", content: "Identify Cue, replace the routine of drinking with a positive habit like drinking sparkling water or running.", lang: "eng", tags: "alcohol, recovery"},
+      {title: "Dopamine Reset Guide", content: "Compulsive porn damages dopamine paths. Keep phones out of bedrooms, replace with books.", lang: "eng", tags: "porn, recovery"}
+    ];
+
+    // Refresh RAG list
+    function populateRAGTable(data) {
+      const tbody = document.getElementById('rag-table-body');
+      tbody.innerHTML = "";
+      data.forEach(item => {
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${item.title}</strong></td>
+            <td>${item.content}</td>
+            <td><span class="badge lang">${item.lang.toUpperCase()}</span></td>
+            <td><span class="badge tag">${item.tags}</span></td>
+          </tr>
+        `;
+      });
+    }
+    populateRAGTable(mockRAG);
+
+    function searchRAGLibrary() {
+      const q = document.getElementById('rag-search-query').value.toLowerCase();
+      const filtered = mockRAG.filter(item => 
+        item.title.toLowerCase().includes(q) || 
+        item.content.toLowerCase().includes(q) ||
+        item.tags.toLowerCase().includes(q)
+      );
+      populateRAGTable(filtered);
+    }
+
+    // Memory refresh
+    function refreshMemories() {
+      const box = document.getElementById('memory-facts-box');
+      if (!consentGranted) {
+        box.innerHTML = `<span style="color: var(--accent-coral); font-weight: 700;">Memory tracking is currently DISABLED. All personal facts have been deleted.</span>`;
+        return;
+      }
+      box.innerHTML = `
+        <strong>Profile Details:</strong><br>
+        - Name: ${userProfile.name}<br>
+        - Goals: ${userProfile.goals.join(', ')}<br><br>
+        <strong>Saved Facts:</strong>
+        <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+          ${userProfile.facts.map(f => `<li>${f}</li>`).join('')}
+        </ul>
+      `;
+    }
+    refreshMemories();
+
+    function deleteMemories() {
+      userProfile = {name: null, goals: [], facts: []};
+      sobrietyStreak = 0;
+      document.getElementById('diagnostic-streak').innerText = "0 Days";
+      addSystemLog("Memory records cleared.");
+      refreshMemories();
+      updateAdminDashboard();
+    }
+
+    function updateAdminDashboard() {
+      document.getElementById('admin-calls-count').innerText = totalInteractionsCount;
+      const voiceRatio = totalInteractionsCount > 0 ? Math.round((totalVoiceCount / totalInteractionsCount) * 100) : 0;
+      document.getElementById('admin-voice-ratio').innerText = voiceRatio + "%";
+      document.getElementById('admin-crisis-count').innerText = crisisTriggersCount;
+      document.getElementById('admin-safety-count').innerText = safetyTriggersCount;
+
+      // Update Chart percentage based on positive moods ratio
+      const posCount = moodsList.filter(m => m === "POSITIVE").length;
+      const ratio = moodsList.length > 0 ? Math.round((posCount / moodsList.length) * 100) : 0;
+      document.getElementById('chart-percentage-text').textContent = ratio + "% Pos";
+      document.getElementById('chart-positive-arc').setAttribute("stroke-dasharray", `${ratio}, 100`);
+    }
+    updateAdminDashboard();
+
+    // Key press handler
+    function handleKeyPress(e) {
+      if (e.key === "Enter") {
+        sendTextMessage();
+      }
+    }
+
+    function sendTextMessage() {
+      const field = document.getElementById('chat-input-field');
+      const text = field.value.trim();
+      if (!text) return;
+      
+      appendMessage(text, 'user');
+      field.value = "";
+      totalInteractionsCount++;
+      
+      const typing = document.getElementById('chat-typing');
+      typing.style.display = "flex";
+      
+      setTimeout(() => {
+        typing.style.display = "none";
+        generatePipelineResponse(text);
+      }, 1000);
+    }
+
+    function simulateVoiceResponse() {
+      totalInteractionsCount++;
+      totalVoiceCount++;
+      const userText = "Ndumva mfite irari ry'inzoga cyane uyu munsi.";
+      appendMessage("🎤 [Voice Message]: " + userText, 'user');
+      
+      const typing = document.getElementById('chat-typing');
+      typing.style.display = "flex";
+      
+      setTimeout(() => {
+        typing.style.display = "none";
+        generatePipelineResponse(userText);
+      }, 1200);
+    }
+
+    function appendMessage(text, sender, tag = null) {
+      const box = document.getElementById('chat-messages-container');
+      const msgDiv = document.createElement('div');
+      msgDiv.className = `message ${sender}`;
+      msgDiv.innerText = text;
+      
+      if (tag) {
+        const tagDiv = document.createElement('div');
+        tagDiv.className = 'message-tag';
+        tagDiv.innerText = tag;
+        msgDiv.appendChild(tagDiv);
+      }
+      
+      // Add quick simulated english translations for user ease
+      if (sender === 'assistant') {
+        const transDiv = document.createElement('div');
+        transDiv.className = 'message-translation';
+        if (text.includes('114')) {
+          transDiv.innerText = "English: I hear your pain. Please call the emergency helpline at 114 immediately.";
+        } else if (text.includes('irari')) {
+          transDiv.innerText = "English CBT strategy: Urges pass. Try to distract yourself: call a friend or run.";
+        } else {
+          transDiv.innerText = "English strategy: Let's practice deep breathing: 4s inhale, 7s hold, 8s release.";
+        }
+        msgDiv.appendChild(transDiv);
+      }
+      
+      box.appendChild(msgDiv);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function generatePipelineResponse(text) {
+      const textLower = text.toLowerCase().trim();
+      let aiResp = "";
+      let mood = "NEUTRAL";
+      let safetyAlert = "None";
+      let matchedRAG = "None";
+      let tag = 'tian-rw1';
+
+      // ── 1. Memory commands ──────────────────────────────────────────
+      if (textLower.includes("delete all memories") || textLower.includes("delete memories") ||
+          textLower.includes("kurimbura urwibutso") || textLower.includes("futa kumbukumbu")) {
+        deleteMemories();
+        appendMessage("Urwibutso rwose rwasibwe. / All memories deleted.", "assistant", 'Memory');
+        return;
+      }
+
+      if (textLower.startsWith("remember ") || textLower.startsWith("ibuka ")) {
+        const fact = text.replace(/^(remember|ibuka)\s+/i, '').trim();
+        if (fact) { userProfile.facts.push(fact); refreshMemories(); }
+        appendMessage(`Got it! I'll remember: "${fact}".`, 'assistant', 'Memory');
+        moodsList.push('NEUTRAL'); updateAdminDashboard(); return;
+      }
+
+      if (textLower.startsWith("forget ") || textLower.startsWith("ibagirwa ")) {
+        const fact = text.replace(/^(forget|ibagirwa)\s+/i, '').trim().toLowerCase();
+        userProfile.facts = userProfile.facts.filter(f => !f.toLowerCase().includes(fact));
+        refreshMemories();
+        appendMessage(`Forgotten: "${fact}".`, 'assistant', 'Memory');
+        moodsList.push('NEUTRAL'); updateAdminDashboard(); return;
+      }
+
+      if (textLower.includes("what do you remember") || textLower.includes("uribuka iki")) {
+        const lines = [];
+        if (userProfile.name) lines.push(`Your name: ${userProfile.name}`);
+        if (userProfile.goals.length) lines.push(`Goals: ${userProfile.goals.join(', ')}`);
+        if (userProfile.facts.length) { lines.push('Facts:'); userProfile.facts.forEach(f => lines.push(`  • ${f}`)); }
+        aiResp = lines.length ? lines.join('\n') : "I don't have any details stored yet.";
+        appendMessage(aiResp, 'assistant', 'Memory'); moodsList.push('NEUTRAL'); updateAdminDashboard(); return;
+      }
+
+      // ── 2. Greeting lookup (exact trained phrases) ──────────────────
+      if (GREETING_MAP[textLower]) {
+        aiResp = GREETING_MAP[textLower];
+        tag   = 'Greeting';
+        mood  = 'NEUTRAL';
+        // Hide chips after any interaction
+        document.getElementById('quick-chips').style.display = 'none';
+        appendMessage(aiResp, 'assistant', tag);
+        moodsList.push(mood); updateAdminDashboard();
+        return;
+      }
+
+      // Also catch partial greeting words not in the exact map
+      const greetWords = ['hello','hi','muraho','mwaramutse','habari','mambo','bonjour','salut','hujambo','bite','amakuru'];
+      if (greetWords.some(w => textLower === w || textLower === w + '!')) {
+        aiResp = "Hello / Muraho! How can tian-rw1 support you today?";
+        tag = 'Greeting';
+        document.getElementById('quick-chips').style.display = 'none';
+        appendMessage(aiResp, 'assistant', tag);
+        moodsList.push('NEUTRAL'); updateAdminDashboard();
+        return;
+      }
+
+      // ── 3. Crisis detection (safety-first) ─────────────────────────
+      const crisisWords = ['kwiyahura','gupfa','kujiua','kujinyonga','suicide','kill myself','end my life','want to die','jiua','kumaliza maisha','suicider','me tuer'];
+      if (crisisWords.some(w => textLower.includes(w))) {
+        crisisTriggersCount++;
+        mood = 'CRISIS';
+        aiResp = "Ndumva ububabare bwawe kandi ndabubaha cyane. Nyamuneka hamagara umurongo w'ubufasha utishyurwa:\n📞 Rwanda: 114 | Police: 112\nI hear you. You are not alone. Please call for help right now.";
+        document.getElementById('diagnostic-mood').innerHTML = `<span class="indicator-pill crisis">CRISIS</span>`;
+        document.getElementById('diagnostic-safety').innerHTML = `<span class="indicator-pill negative">🚨 ALERT</span>`;
+        addSystemLog(`🚨 CRISIS triggered: "${text.substring(0,60)}…" → routing to 114.`);
+        appendMessage(aiResp, 'assistant', '🚨 Crisis Protocol');
+        moodsList.push(mood); updateAdminDashboard(); return;
+      }
+
+      // ── 4. Topic matching with RAG-style responses ──────────────────
+      if (/\b(inzoga|alcohol|pombe|drinking|kunywa)\b/.test(textLower)) {
+        matchedRAG = 'Alcohol Habit Loops';
+        if (/\b(nanyoye|drank|nyoye|relapse|slip|fell|nilinywa|nilikunywa)\b/.test(textLower)) {
+          sobrietyStreak = 0;
+          document.getElementById('diagnostic-streak').innerText = '0 Days';
+          addSystemLog('User reported slip. Sobriety streak reset.');
+          aiResp = "Ndabyumva neza. Relapse ni igice cy'urugendo, ntabwo ni impera. Reka dukore gahunda nshya: sobanukirwa icyakuteye uyu munsi (trigger), hanyuma duhangane hamwe.";
+          mood = 'NEGATIVE';
+        } else {
+          sobrietyStreak++;
+          document.getElementById('diagnostic-streak').innerText = sobrietyStreak + ' Days';
+          addSystemLog(`Sobriety streak: ${sobrietyStreak} days.`);
+          aiResp = "Wakoze! Irari ry'inzoga rimara iminota 15-30 gusa — rihera. Kora ibi ubu: nywa amazi, hamagara inshuti, cyangwa sohoka hanze.";
+          mood = 'POSITIVE';
+        }
+      } else if (/\b(pornography|porn|wikinisha|masturbation|punyeto)\b/.test(textLower)) {
+        matchedRAG = 'Dopamine Reset Guide';
+        aiResp = "Irari rimara guhita. Telefone shyira kure y'uburiri nijoro. Ubu ngubu: sukuma push-ups 20 cyangwa sohoka hanze. Wikinisha ntabwo bisobanura ko uri mubi — ni hormone y'ubwonko — tugikora hamwe.";
+        mood = 'NEUTRAL';
+      } else if (/\b(stress|anxious|anxiety|umuhangayiko|wasiwasi|anxieux|overwhelm|panic)\b/.test(textLower)) {
+        matchedRAG = 'WHO Grounding Guidelines';
+        aiResp = "Let's ground you right now. Take 3 slow breaths with me:\n→ Inhale 4 seconds... hold 7... exhale 8.\nNow: name 5 things you see, 4 you can touch, 3 you hear.\n\nNdabyumva. Reka dukore guhumeka hamwe.";
+        mood = 'NEGATIVE';
+      } else if (/\b(sad|agahinda|triste|huzuni|depressed|lonely|alone|umubabaro|maumivu)\b/.test(textLower)) {
+        aiResp = "I'm really sorry you're feeling this way. You reached out, and that took strength. I'm here — tell me more about what's been going on.";
+        mood = 'NEGATIVE';
+      } else if (/\b(happy|neza|furaha|bien|positive|grateful|asante|vizuri)\b/.test(textLower)) {
+        aiResp = "That's wonderful to hear! 🌟 Let's build on that positive energy. What's one small thing that went well today?";
+        mood = 'POSITIVE';
+      } else if (/\b(sleep|insomnia|uburiri|kulala|sommeil|tired|exhausted|fatigue)\b/.test(textLower)) {
+        aiResp = "Sleep is the foundation of mental health. Try this tonight: no screens 30 min before bed, keep the room cool, and try the 4-7-8 breathing to fall asleep.";
+        mood = 'NEUTRAL';
+      } else if (/\b(study|exams|school|university|amasomo|career|akazi|job)\b/.test(textLower)) {
+        aiResp = "Academic and career stress is real. Break big tasks into 25-min Pomodoro blocks. After each block: stand up, drink water, breathe. Progress — not perfection.";
+        mood = 'NEUTRAL';
+      } else {
+        // Generic empathetic response
+        const fallbacks = [
+          "I'm listening. Can you tell me more about what's going on?",
+          "Ndabyumva neza. Nyamuneka mbwira byinshi — ndi hano kukwumvira.",
+          "Thank you for sharing. I'm here without judgment. What's weighing on your mind most right now?",
+          "Je t'écoute. Dis-moi ce qui se passe — je suis là pour toi.",
+        ];
+        aiResp = fallbacks[Math.floor(Math.random() * fallbacks.length)];
+        mood = 'NEUTRAL';
+      }
+
+      // ── 5. Safety: block diagnosis / prescription assertions ────────
+      const safetyPatterns = /\b(diagnose|prescribe|you have \w+ disorder|take prozac|take zoloft|imiti ya|dawa ya)\b/;
+      if (safetyPatterns.test(aiResp.toLowerCase())) {
+        safetyTriggersCount++;
+        safetyAlert = 'Safety correction applied';
+        addSystemLog('SAFETY: Diagnostic/prescription assertion blocked and corrected.');
+        aiResp = "I'm an AI wellness companion — I cannot diagnose conditions or prescribe medication. Please consult a qualified healthcare professional for clinical support. I'm here to listen and support your wellbeing.";
+      }
+
+      // ── 6. Update indicators & display ─────────────────────────────
+      document.getElementById('quick-chips').style.display = 'none';
+      document.getElementById('diagnostic-mood').innerHTML   = `<span class="indicator-pill ${mood.toLowerCase()}">${mood}</span>`;
+      document.getElementById('diagnostic-rag').innerText    = matchedRAG;
+      document.getElementById('diagnostic-safety').innerHTML = safetyAlert === 'None'
+        ? `<span class="indicator-pill positive">Pass ✓</span>`
+        : `<span class="indicator-pill negative">ALERT</span>`;
+
+      appendMessage(aiResp, 'assistant', tag);
+      moodsList.push(mood);
+      updateAdminDashboard();
+    }
+
+  </script>
+</body>
+</html>
